@@ -12,7 +12,6 @@ lib-cov
 
 pids
 logs
-*.log
 results
 
 Thumbs.db
@@ -20,7 +19,6 @@ Thumbs.db
 
 npm-debug.log
 node_modules
-coverage
 .nyc_output
 
 .jscodehints

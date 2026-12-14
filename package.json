@@ -1,6 +1,7 @@
 {
   "name": "mkroosevelt",
   "description": "🏭🧸 Command line application for creating Roosevelt apps.",
+  "version": "0.34.4",
   "author": "Roosevelt Framework Team <rooseveltframework@gmail.com>",
   "contributors": [
     {
@@ -8,31 +9,13 @@
       "url": "https://github.com/rooseveltframework/mkroosevelt/graphs/contributors"
     }
   ],
-  "version": "0.34.3",
-  "files": [
-    "mkroosevelt.js"
-  ],
-  "homepage": "https://rooseveltframework.org",
   "license": "CC-BY-4.0",
-  "main": "mkroosevelt.js",
-  "bin": {
-    "mkroosevelt": "mkroosevelt.js"
-  },
-  "engines": {
-    "node": ">=22.20.0"
-  },
-  "dependencies": {
-    "generator-roosevelt": "0.34.3",
-    "yeoman-environment": "8.9.0"
-  },
-  "devDependencies": {
-    "c8": "12.0.0",
-    "standard": "17.1.2"
-  },
+  "homepage": "https://rooseveltframework.org",
   "repository": {
     "type": "git",
-    "url": "git://github.com/rooseveltframework/mkroosevelt.git"
+    "url": "git+https://github.com/rooseveltframework/mkroosevelt.git"
   },
+  "funding": "https://www.paypal.com/donate/?hosted_button_id=2L2X8GRXZCGJ6",
   "keywords": [
     "roosevelt.js",
     "teddy.js",
@@ -40,15 +23,35 @@
     "roosevelt",
     "teddy",
     "mvc",
-    "yeoman-generator"
+    "yeoman-generator",
+    "cli",
+    "npx",
+    "create app",
+    "scaffolding",
+    "app generator",
+    "express"
   ],
-  "mocha": {
-    "timeout": "10s"
+  "main": "mkroosevelt.js",
+  "bin": {
+    "mkroosevelt": "mkroosevelt.js"
+  },
+  "files": [
+    "mkroosevelt.js"
+  ],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "dependencies": {
+    "generator-roosevelt": "0.34.4",
+    "yeoman-environment": "8.10.1"
+  },
+  "devDependencies": {
+    "c8": "12.0.0",
+    "standard": "17.1.2"
   },
   "scripts": {
     "lint": "standard",
     "test": "node --test \"test/*.js\"",
     "coverage": "c8 --reporter=text --reporter=lcov node --test \"test/*.js\""
-  },
-  "funding": "https://www.paypal.com/donate/?hosted_button_id=2L2X8GRXZCGJ6"
+  }
 }
