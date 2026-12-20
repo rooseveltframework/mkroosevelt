@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "generator-roosevelt": "0.34.4",
-    "yeoman-environment": "8.10.1"
+    "yeoman-environment": "8.12.0"
   },
   "devDependencies": {
     "c8": "12.0.0",
