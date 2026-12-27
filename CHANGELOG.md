@@ -1,5 +1,14 @@
 This project's versioning tracks Roosevelt's versioning. When some version numbers are skipped, it's because the generator was not updated for that version of Roosevelt.
 
+## 0.34.5
+
+- Added `--type` / `-t` to choose the type of app at the command line.
+- Fixed the app name prompt hanging on names starting with a dash.
+- Fixed extra app names and unknown options being silently ignored.
+- Fixed piped answers after the first one being lost.
+- Fixed `engines` allowing Node versions that the dependencies do not support.
+- Updated dependencies.
+
 ## 0.34.4
 
 - Added `--help` / `-h` and `--version` / `-v`.

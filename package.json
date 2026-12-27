@@ -1,7 +1,7 @@
 {
   "name": "mkroosevelt",
   "description": "🏭🧸 Command line application for creating Roosevelt apps.",
-  "version": "0.34.4",
+  "version": "0.34.5",
   "author": "Roosevelt Framework Team <rooseveltframework@gmail.com>",
   "contributors": [
     {
@@ -39,11 +39,11 @@
     "mkroosevelt.js"
   ],
   "engines": {
-    "node": ">=22.20.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "dependencies": {
-    "generator-roosevelt": "0.34.4",
-    "yeoman-environment": "8.10.1"
+    "generator-roosevelt": "0.34.5",
+    "yeoman-environment": "8.12.0"
   },
   "devDependencies": {
     "c8": "12.0.0",
