@@ -11,10 +11,10 @@ const { version } = require('../package.json')
 // the temporary directory each test generates into
 let cwd
 
-// answers the prompts in order as they appear and resolves with the exit code and output
-function generate (args, replies = [], { closeStdin = false } = {}) {
+// answers the prompts in order as they appear, or sends all of the input at once, and resolves with the exit code and output
+function generate (args, replies = [], { input } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [script, ...args], { cwd })
+    const child = spawn(process.execPath, [script, ...args], { cwd, timeout: 30000 }) // stops a run that is still waiting on a prompt after 30 seconds
     let remaining = [...replies]
     let stdout = ''
     let stderr = ''
@@ -29,7 +29,7 @@ function generate (args, replies = [], { closeStdin = false } = {}) {
       }
     })
     child.stderr.on('data', data => { stderr += data })
-    if (closeStdin) child.stdin.end()
+    if (input !== undefined) child.stdin.end(input)
 
     child.on('error', reject)
     child.on('close', code => resolve({ code, stdout, stderr }))
@@ -40,7 +40,13 @@ const nameQuestion = (answer = '\n') => ({ when: 'What would you like to name yo
 const typeQuestion = answer => ({ when: 'Which type of app do you want?', answer })
 
 function assertSucceeded (result) {
-  assert.strictEqual(result.code, 0, `mkroosevelt exited with code ${result.code}:\n${result.stderr}`)
+  assert.strictEqual(result.code, 0, `mkroosevelt exited with code ${result.code}:\n${result.stdout}${result.stderr}`)
+}
+
+function assertRefused (result, message) {
+  assert.strictEqual(result.code, 1)
+  assert.match(result.stderr, message)
+  assert.deepStrictEqual(fs.readdirSync(cwd), [])
 }
 
 function assertGenerated (dir, files) {
@@ -49,8 +55,7 @@ function assertGenerated (dir, files) {
   }
 }
 
-// fails a test that waits on a prompt that never appears instead of hanging
-describe('Create Roosevelt app', { timeout: 60000 }, () => {
+describe('Create Roosevelt app', () => {
   beforeEach(() => {
     cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'mkroosevelt-test-'))
   })
@@ -85,6 +90,20 @@ describe('Create Roosevelt app', { timeout: 60000 }, () => {
     assertGenerated('my-roosevelt-sample-app', ['mvc/models/getRandomNumber.js'])
   })
 
+  it('should ask again when a name typed at the prompt starts with a dash', async () => {
+    const result = await generate([], [nameQuestion('-foo\n'), { when: 'cannot start with a dash', answer: 'blah\n' }, typeQuestion('\n')])
+
+    assertSucceeded(result)
+    assert.match(result.stdout, /"-foo" is not a valid app name/)
+    assert.deepStrictEqual(fs.readdirSync(cwd), ['blah'])
+  })
+
+  it('should accept answers that are all sent at once', async () => {
+    assertSucceeded(await generate([], [], { input: 'blah\n2\n' }))
+
+    assertGenerated('blah', ['statics/pages/index.js'])
+  })
+
   it('should keep a name typed at the prompt whole when it contains spaces', async () => {
     assertSucceeded(await generate([], [nameQuestion('My Cool App\n'), typeQuestion('\n')]))
 
@@ -103,6 +122,37 @@ describe('Create Roosevelt app', { timeout: 60000 }, () => {
     assertGenerated('My Cool App', ['.gitignore', 'app.js', 'mvc'])
     const pkg = JSON.parse(fs.readFileSync(path.join(cwd, 'My Cool App', 'package.json')))
     assert.strictEqual(pkg.name, 'my-cool-app')
+  })
+
+  it('should make the type of app given with --type and -t', async () => {
+    assertSucceeded(await generate(['mpa-app', '--type', 'mpa']))
+    assertSucceeded(await generate(['static-app', '--type=static']))
+    assertSucceeded(await generate(['-t', 'SPA', 'spa-app']))
+
+    assertGenerated('mpa-app', ['app.js', 'mvc'])
+    assertGenerated('static-app', ['statics/pages/index.js'])
+    assertGenerated('spa-app', ['mvc/models/getRandomNumber.js'])
+  })
+
+  it('should only ask for a name when given --type without one', async () => {
+    const result = await generate(['--type', 'static'], [nameQuestion('blah\n')])
+
+    assertSucceeded(result)
+    assert.doesNotMatch(result.stdout, /Which type of app do you want/)
+    assertGenerated('blah', ['statics/pages/index.js'])
+  })
+
+  it('should refuse an app type that does not exist', async () => {
+    assertRefused(await generate(['blah', '--type', 'foo']), /"foo" is not a valid app type/)
+    assertRefused(await generate(['blah', '--type']), /argument missing/)
+  })
+
+  it('should refuse more than one app name', async () => {
+    assertRefused(await generate(['My', 'Cool', 'App']), /needs quotes around it: "My Cool App"/)
+  })
+
+  it('should refuse an unknown option', async () => {
+    assertRefused(await generate(['blah', '--spa']), /Unknown option '--spa'\n/)
   })
 
   it('should print usage for --help and -h without generating anything', async () => {
@@ -126,18 +176,11 @@ describe('Create Roosevelt app', { timeout: 60000 }, () => {
   })
 
   it('should refuse an app name that starts with a dash', async () => {
-    const result = await generate(['--foo'])
-
-    assert.strictEqual(result.code, 1)
-    assert.match(result.stderr, /cannot start with a dash/)
-    assert.deepStrictEqual(fs.readdirSync(cwd), [])
+    assertRefused(await generate(['--', '--foo']), /cannot start with a dash/)
   })
 
   it('should exit with an error when the input ends before the questions are answered', async () => {
-    const result = await generate([], [], { closeStdin: true })
-
-    assert.strictEqual(result.code, 1)
-    assert.match(result.stderr, /Cancelled: no app was created/)
-    assert.deepStrictEqual(fs.readdirSync(cwd), [])
+    assertRefused(await generate([], [], { input: '' }), /Cancelled: no app was created/)
+    assertRefused(await generate([], [], { input: 'blah\n' }), /Cancelled: no app was created/)
   })
 })

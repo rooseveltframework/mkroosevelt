@@ -15,5 +15,5 @@ If you are a maintainer, please follow the following release procedure:
 - Add new version to CHANGELOG.
 - Paste contents of CHANGELOG into new version commit.
 - Open and merge a pull request with those changes.
-- Tag the merge commit as the a new release version number.
+- Tag the merge commit with the new release version number.
 - Publish commit to npm.
